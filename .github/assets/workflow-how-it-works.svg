@@ -1,0 +1,231 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 530" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#4a5568"/>
+    </marker>
+    <marker id="arr-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arr-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#68d391"/>
+    </marker>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0c2a3e"/>
+      <stop offset="100%" stop-color="#0d1117"/>
+    </linearGradient>
+    <linearGradient id="result-grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1a3a2a"/>
+      <stop offset="100%" stop-color="#161b22"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="900" height="530" fill="#0d1117" rx="12"/>
+
+  <!-- ═══ HEADER ═══════════════════════════════════════════════ -->
+  <rect x="0" y="0" width="900" height="60" fill="url(#hdr)" rx="12"/>
+  <rect x="0" y="48" width="900" height="12" fill="#0d1117"/>
+  <rect x="0" y="59" width="900" height="1" fill="#1e4068"/>
+
+  <rect x="24" y="16" width="6" height="28" fill="#38bdf8" rx="3"/>
+  <text x="40" y="30" font-size="11" font-weight="600" fill="#38bdf8" letter-spacing="1.2">WORKFLOW ENGINE</text>
+  <text x="40" y="50" font-size="17" font-weight="700" fill="#f0f6fc">How It Works — Build · Execute · Branch · Queue</text>
+  <rect x="754" y="18" width="122" height="24" fill="#0c2a3e" rx="12" stroke="#1e4068" stroke-width="1"/>
+  <text x="815" y="34" text-anchor="middle" font-size="11" font-weight="600" fill="#38bdf8">14 Built-in Nodes</text>
+
+  <!-- ═══ STEP 1: BUILDER DSL ══════════════════════════════════ -->
+  <rect x="20" y="78" width="860" height="88" fill="#161b22" rx="8" stroke="#1e4068" stroke-width="1"/>
+  <rect x="20" y="78" width="4" height="88" fill="#38bdf8" rx="2"/>
+
+  <text x="38" y="97" font-size="10" font-weight="600" fill="#38bdf8" letter-spacing="1">① BUILD — Fluent DSL</text>
+
+  <!-- Method chips row 1 -->
+  <!-- ->input() -->
+  <rect x="38" y="105" width="76" height="26" fill="#0c2a3e" rx="5" stroke="#1e4068" stroke-width="1"/>
+  <text x="76" y="122" text-anchor="middle" font-size="11" font-family="'Courier New',monospace" fill="#7dd3fc">-&gt;input()</text>
+  <!-- arrow -->
+  <line x1="114" y1="118" x2="126" y2="118" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- ->ocr() -->
+  <rect x="128" y="105" width="62" height="26" fill="#0c2a3e" rx="5" stroke="#1e4068" stroke-width="1"/>
+  <text x="159" y="122" text-anchor="middle" font-size="11" font-family="'Courier New',monospace" fill="#7dd3fc">-&gt;ocr()</text>
+  <!-- arrow -->
+  <line x1="190" y1="118" x2="202" y2="118" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- ->classify() -->
+  <rect x="204" y="105" width="88" height="26" fill="#0c2a3e" rx="5" stroke="#1e4068" stroke-width="1"/>
+  <text x="248" y="122" text-anchor="middle" font-size="11" font-family="'Courier New',monospace" fill="#7dd3fc">-&gt;classify()</text>
+  <!-- arrow -->
+  <line x1="292" y1="118" x2="304" y2="118" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- ->extract() -->
+  <rect x="306" y="105" width="84" height="26" fill="#0c2a3e" rx="5" stroke="#1e4068" stroke-width="1"/>
+  <text x="348" y="122" text-anchor="middle" font-size="11" font-family="'Courier New',monospace" fill="#7dd3fc">-&gt;extract()</text>
+  <!-- arrow -->
+  <line x1="390" y1="118" x2="402" y2="118" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- ->validate() -->
+  <rect x="404" y="105" width="88" height="26" fill="#0c2a3e" rx="5" stroke="#1e4068" stroke-width="1"/>
+  <text x="448" y="122" text-anchor="middle" font-size="11" font-family="'Courier New',monospace" fill="#7dd3fc">-&gt;validate()</text>
+  <!-- arrow -->
+  <line x1="492" y1="118" x2="504" y2="118" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- ->condition()->when()->end() -->
+  <rect x="506" y="105" width="176" height="26" fill="#1a1040" rx="5" stroke="#553c9a" stroke-width="1"/>
+  <text x="594" y="122" text-anchor="middle" font-size="11" font-family="'Courier New',monospace" fill="#c084fc">-&gt;condition()-&gt;when()-&gt;end()</text>
+  <!-- arrow -->
+  <line x1="682" y1="118" x2="694" y2="118" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- ->output() -->
+  <rect x="696" y="105" width="84" height="26" fill="#0c2a3e" rx="5" stroke="#1e4068" stroke-width="1"/>
+  <text x="738" y="122" text-anchor="middle" font-size="11" font-family="'Courier New',monospace" fill="#7dd3fc">-&gt;output()</text>
+  <!-- arrow -->
+  <line x1="780" y1="118" x2="792" y2="118" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- ->build() -->
+  <rect x="794" y="105" width="72" height="26" fill="#1a3a2a" rx="5" stroke="#276749" stroke-width="1"/>
+  <text x="830" y="122" text-anchor="middle" font-size="11" font-family="'Courier New',monospace" fill="#68d391">-&gt;build()</text>
+
+  <!-- ═══ DOWN ARROW ═══════════════════════════════════════════ -->
+  <line x1="450" y1="166" x2="450" y2="184" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr-blue)" stroke-dasharray="4,2"/>
+  <text x="466" y="179" font-size="10" fill="#38bdf8" font-family="'Courier New',monospace">WorkflowDefinition (validated)</text>
+
+  <!-- ═══ STEP 2: EXECUTOR ══════════════════════════════════════ -->
+  <rect x="20" y="188" width="860" height="210" fill="#161b22" rx="8" stroke="#30363d" stroke-width="1"/>
+  <rect x="20" y="188" width="4" height="210" fill="#8b5cf6" rx="2"/>
+  <text x="38" y="208" font-size="10" font-weight="600" fill="#c084fc" letter-spacing="1">② EXECUTE — WorkflowExecutor runs each node, shares WorkflowContext</text>
+
+  <!-- Main pipeline nodes at y=238 -->
+  <!-- [input] -->
+  <rect x="38" y="220" width="80" height="38" fill="#1c2128" rx="6" stroke="#276749" stroke-width="1.5"/>
+  <text x="78" y="237" text-anchor="middle" font-size="10" font-weight="600" fill="#8b949e">INPUT</text>
+  <text x="78" y="251" text-anchor="middle" font-size="10" fill="#56d364">✓ completed</text>
+
+  <!-- arrow → -->
+  <line x1="118" y1="239" x2="134" y2="239" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- [ocr] -->
+  <rect x="136" y="220" width="80" height="38" fill="#1c2128" rx="6" stroke="#276749" stroke-width="1.5"/>
+  <text x="176" y="237" text-anchor="middle" font-size="10" font-weight="600" fill="#8b949e">OCR</text>
+  <text x="176" y="251" text-anchor="middle" font-size="10" fill="#56d364">✓ completed</text>
+
+  <!-- annotation below ocr -->
+  <text x="176" y="272" text-anchor="middle" font-size="9" fill="#4a5568" font-family="'Courier New',monospace">ocr.text</text>
+  <text x="176" y="282" text-anchor="middle" font-size="9" fill="#4a5568" font-family="'Courier New',monospace">ocr.confidence</text>
+
+  <!-- arrow → -->
+  <line x1="216" y1="239" x2="232" y2="239" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- [classify] -->
+  <rect x="234" y="220" width="80" height="38" fill="#1c2128" rx="6" stroke="#276749" stroke-width="1.5"/>
+  <text x="274" y="237" text-anchor="middle" font-size="10" font-weight="600" fill="#8b949e">CLASSIFY</text>
+  <text x="274" y="251" text-anchor="middle" font-size="10" fill="#56d364">✓ completed</text>
+
+  <!-- annotation below classify -->
+  <text x="274" y="272" text-anchor="middle" font-size="9" fill="#4a5568" font-family="'Courier New',monospace">classification.type</text>
+  <text x="274" y="282" text-anchor="middle" font-size="9" fill="#4a5568" font-family="'Courier New',monospace">classification.confidence</text>
+
+  <!-- arrow → -->
+  <line x1="314" y1="239" x2="330" y2="239" stroke="#4a5568" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- [extract] -->
+  <rect x="332" y="220" width="80" height="38" fill="#1c2128" rx="6" stroke="#276749" stroke-width="1.5"/>
+  <text x="372" y="237" text-anchor="middle" font-size="10" font-weight="600" fill="#8b949e">EXTRACT</text>
+  <text x="372" y="251" text-anchor="middle" font-size="10" fill="#56d364">✓ completed</text>
+
+  <!-- annotation -->
+  <text x="372" y="272" text-anchor="middle" font-size="9" fill="#4a5568" font-family="'Courier New',monospace">extracted.*</text>
+  <text x="372" y="282" text-anchor="middle" font-size="9" fill="#4a5568" font-family="'Courier New',monospace">fieldConfidence.*</text>
+
+  <!-- arrow → -->
+  <line x1="412" y1="239" x2="428" y2="239" stroke="#553c9a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- [condition] SPECIAL NODE -->
+  <rect x="430" y="216" width="90" height="46" fill="#1a1040" rx="8" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="475" y="234" text-anchor="middle" font-size="10" font-weight="700" fill="#c084fc">CONDITION</text>
+  <text x="475" y="248" text-anchor="middle" font-size="9" fill="#8b5cf6">⇢ branched</text>
+  <text x="475" y="258" text-anchor="middle" font-size="9" fill="#6d4c8f">routes by type</text>
+
+  <!-- THREE BRANCH ARROWS from condition -->
+  <!-- Branch 1: invoice (top) -->
+  <path d="M520,228 L548,228 L548,228" stroke="#8b5cf6" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <!-- Branch 2: receipt (middle) -->
+  <path d="M520,239 L548,239 L548,250" stroke="#8b5cf6" stroke-width="1.5" fill="none"/>
+  <line x1="548" y1="250" x2="548" y2="300" stroke="#8b5cf6" stroke-width="1.5"/>
+  <!-- Branch 3: other (bottom) -->
+  <path d="M520,250 L548,250" stroke="#8b5cf6" stroke-width="0"/>
+  <line x1="548" y1="250" x2="548" y2="358" stroke="#8b5cf6" stroke-width="1.5"/>
+
+  <!-- Branch line down from condition right -->
+
+  <!-- BRANCH 1: invoice (y=228) -->
+  <text x="556" y="225" font-size="9" fill="#8b5cf6" font-family="'Courier New',monospace">type==='invoice'</text>
+  <rect x="634" y="216" width="86" height="30" fill="#1c2128" rx="5" stroke="#276749" stroke-width="1.5"/>
+  <text x="677" y="231" text-anchor="middle" font-size="10" font-weight="600" fill="#68d391">invoice-node</text>
+  <text x="677" y="242" text-anchor="middle" font-size="9" fill="#56d364">✓ completed</text>
+  <!-- arrow from invoice branch -->
+  <line x1="548" y1="228" x2="634" y2="228" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- BRANCH 2: receipt (y=300) -->
+  <text x="556" y="296" font-size="9" fill="#8b5cf6" font-family="'Courier New',monospace">type==='receipt'</text>
+  <rect x="634" y="285" width="86" height="30" fill="#1c2128" rx="5" stroke="#30363d" stroke-width="1"/>
+  <text x="677" y="300" text-anchor="middle" font-size="10" font-weight="600" fill="#8b949e">receipt-node</text>
+  <text x="677" y="311" text-anchor="middle" font-size="9" fill="#4a5568">skipped</text>
+  <line x1="548" y1="300" x2="634" y2="300" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- BRANCH 3: other (y=358) -->
+  <text x="556" y="354" font-size="9" fill="#8b5cf6" font-family="'Courier New',monospace">otherwise</text>
+  <rect x="634" y="343" width="86" height="30" fill="#1c2128" rx="5" stroke="#30363d" stroke-width="1"/>
+  <text x="677" y="358" text-anchor="middle" font-size="10" font-weight="600" fill="#8b949e">other-node</text>
+  <text x="677" y="369" text-anchor="middle" font-size="9" fill="#4a5568">skipped</text>
+  <line x1="548" y1="358" x2="634" y2="358" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- Converge arrows from branches to output -->
+  <!-- From invoice-node right edge (720) → output -->
+  <line x1="720" y1="231" x2="746" y2="231" stroke="#276749" stroke-width="1.5"/>
+  <line x1="746" y1="231" x2="746" y2="253" stroke="#276749" stroke-width="1.5" marker-end="url(#arr-green)"/>
+
+  <!-- From receipt-node right edge (720) → down to output -->
+  <line x1="720" y1="300" x2="750" y2="300" stroke="#4a5568" stroke-width="1" stroke-dasharray="3,2"/>
+  <line x1="750" y1="300" x2="750" y2="258" stroke="#4a5568" stroke-width="1" stroke-dasharray="3,2"/>
+
+  <!-- From other-node right edge (720) → up to output -->
+  <line x1="720" y1="358" x2="754" y2="358" stroke="#4a5568" stroke-width="1" stroke-dasharray="3,2"/>
+  <line x1="754" y1="358" x2="754" y2="262" stroke="#4a5568" stroke-width="1" stroke-dasharray="3,2"/>
+
+  <!-- OUTPUT node -->
+  <rect x="748" y="253" width="80" height="38" fill="#1c2128" rx="6" stroke="#276749" stroke-width="2"/>
+  <text x="788" y="270" text-anchor="middle" font-size="10" font-weight="600" fill="#8b949e">OUTPUT</text>
+  <text x="788" y="284" text-anchor="middle" font-size="10" fill="#56d364">✓ completed</text>
+
+  <!-- Retry/failure annotation -->
+  <rect x="38" y="358" width="380" height="34" fill="#1c2128" rx="6" stroke="#30363d" stroke-width="1"/>
+  <text x="48" y="372" font-size="10" fill="#8b949e">On failure:</text>
+  <rect x="110" y="362" width="68" height="20" fill="#3a1a1a" rx="4"/>
+  <text x="144" y="376" text-anchor="middle" font-size="10" font-family="'Courier New',monospace" fill="#fc8181">fail</text>
+  <rect x="186" y="362" width="68" height="20" fill="#3a2a0a" rx="4"/>
+  <text x="220" y="376" text-anchor="middle" font-size="10" font-family="'Courier New',monospace" fill="#f6ad55">skip</text>
+  <rect x="262" y="362" width="148" height="20" fill="#0c2a3e" rx="4"/>
+  <text x="336" y="376" text-anchor="middle" font-size="10" font-family="'Courier New',monospace" fill="#38bdf8">on_failure: 'error-node'</text>
+
+  <!-- ═══ DOWN ARROW ═══════════════════════════════════════════ -->
+  <line x1="450" y1="400" x2="450" y2="416" stroke="#68d391" stroke-width="1.5" marker-end="url(#arr-green)" stroke-dasharray="4,2"/>
+  <text x="466" y="412" font-size="10" fill="#68d391" font-family="'Courier New',monospace">WorkflowResult</text>
+
+  <!-- ═══ STEP 3: RESULT ════════════════════════════════════════ -->
+  <rect x="20" y="420" width="860" height="90" fill="url(#result-grad)" rx="8" stroke="#276749" stroke-width="1"/>
+  <rect x="20" y="420" width="4" height="90" fill="#68d391" rx="2"/>
+  <text x="38" y="440" font-size="10" font-weight="600" fill="#68d391" letter-spacing="1">③ ACCESS RESULTS — WorkflowResult</text>
+
+  <!-- Result chips -->
+  <rect x="38" y="450" width="156" height="24" fill="#1a3a2a" rx="5" stroke="#276749" stroke-width="1"/>
+  <text x="116" y="466" text-anchor="middle" font-size="11" font-family="'Courier New',monospace" fill="#68d391">$result-&gt;isCompleted()</text>
+
+  <rect x="204" y="450" width="175" height="24" fill="#1a3a2a" rx="5" stroke="#276749" stroke-width="1"/>
+  <text x="291" y="466" text-anchor="middle" font-size="11" font-family="'Courier New',monospace" fill="#68d391">$result-&gt;get('extracted.total')</text>
+
+  <rect x="390" y="450" width="168" height="24" fill="#1a3a2a" rx="5" stroke="#276749" stroke-width="1"/>
+  <text x="474" y="466" text-anchor="middle" font-size="11" font-family="'Courier New',monospace" fill="#68d391">$result-&gt;needsReview()</text>
+
+  <rect x="568" y="450" width="186" height="24" fill="#1a3a2a" rx="5" stroke="#276749" stroke-width="1"/>
+  <text x="661" y="466" text-anchor="middle" font-size="11" font-family="'Courier New',monospace" fill="#68d391">$result-&gt;nodeResult('ocr')-&gt;durationMs</text>
+
+  <rect x="764" y="450" width="104" height="24" fill="#1a3a2a" rx="5" stroke="#276749" stroke-width="1"/>
+  <text x="816" y="466" text-anchor="middle" font-size="11" font-family="'Courier New',monospace" fill="#68d391">$result-&gt;isFailed()</text>
+
+  <!-- Footer note -->
+  <text x="450" y="500" text-anchor="middle" font-size="10" fill="#4a5568">Queue: ProcessWorkflowJob::dispatch('name', $file)  ·  Named: SmartOCR::runWorkflow('name', $file)  ·  Cycle detection on build()</text>
+</svg>

@@ -642,46 +642,7 @@ $type = $result->classify(); // ['type' => 'invoice', 'confidence' => 0.75]
 
 ### How It Works
 
-```
-                    ┌─────────────────────────────────┐
-                    │      DocumentAgent::run()        │
-                    └────────────┬────────────────────┘
-                                 │
-              ┌──────────────────▼──────────────────────┐
-              │  Step 1: OCR  (chosen driver)            │
-              │  OcrResult { text, confidence, pages }   │
-              └──────────────────┬──────────────────────┘
-                                 │
-              ┌──────────────────▼──────────────────────┐
-              │  Step 2: Classify  (DocumentClassifier)  │
-              │  type=invoice  confidence=0.92           │
-              └──────────────────┬──────────────────────┘
-                                 │
-              ┌──────────────────▼──────────────────────┐
-              │  Step 3: Extract  (TrainedRulesEngine    │
-              │  or DefaultExtractor)                    │
-              │  data={invoice_number, total, due_date}  │
-              │  fieldConfidence={total: 0.97}           │
-              └──────────────────┬──────────────────────┘
-                                 │
-              ┌──────────────────▼──────────────────────┐
-              │  Step 4: Validate  (Laravel rules)       │
-              │  issues=[ValidationIssue{field,msg}]     │
-              └──────────────────┬──────────────────────┘
-                                 │
-              ┌──────────────────▼──────────────────────┐
-              │  Step 5: Duplicate Check (optional)      │
-              └──────────────────┬──────────────────────┘
-                                 │
-                    ┌────────────▼────────────┐
-                    │      AgentResult         │
-                    │  status: completed       │
-                    │  data:   {fields}        │
-                    │  confidence: 0.94        │
-                    │  issues: []              │
-                    │  suggestedActions: []    │
-                    └─────────────────────────┘
-```
+![Document Agent — How It Works](.github/assets/agent-how-it-works.svg)
 
 Process a document through a full classify → extract → validate → deduplicate pipeline in one call:
 
@@ -717,36 +678,7 @@ Build reusable document-processing pipelines with a fluent PHP DSL. Define once,
 
 ### How It Works
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                     WorkflowBuilder (DSL)                       │
-│  ->input() ->ocr() ->classify() ->extract() ->validate()        │
-│  ->condition()->when(fn, 'node-a')->otherwise('node-b')->end()  │
-│  ->agent()->expect('invoice')->withTrainedAgent('x')->end()     │
-│  ->humanReview() ->output() ->build()                           │
-└──────────────────────────┬──────────────────────────────────────┘
-                           │ WorkflowDefinition (validated, serializable)
-                           ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                     WorkflowExecutor                            │
-│                                                                 │
-│  input ──► ocr ──► classify ──► condition ──► invoice-node ──► output  │
-│                                     │                                   │
-│                                     └──► receipt-node ──► output        │
-│                                     │                                   │
-│                                     └──► generic-node ──► output        │
-│                                                                 │
-│  • Each node reads/writes WorkflowContext (dot-notation)        │
-│  • On failure: retry N times, skip, or route to error node      │
-│  • On needs_review: whole workflow status = needs_review        │
-└──────────────────────────┬──────────────────────────────────────┘
-                           │ WorkflowResult
-                           ▼
-            $result->get('extracted.total')   // '1320.00'
-            $result->isCompleted()            // true
-            $result->needsReview()            // false
-            $result->nodeResult('ocr')->durationMs
-```
+![Workflow Engine — How It Works](.github/assets/workflow-how-it-works.svg)
 
 ### Sequential Pipeline
 

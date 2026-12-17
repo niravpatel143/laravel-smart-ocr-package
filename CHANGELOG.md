@@ -5,6 +5,53 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.2.0] - 2026-12-17
+
+### Added
+
+#### Workflow Orchestration Engine (`src/Workflow/`)
+- `WorkflowBuilder` — fluent DSL to define document pipelines: `->input()->ocr()->classify()->condition()->agent()->output()->build()`
+- `WorkflowDefinition` — validated, serializable pipeline definition with DFS cycle detection
+- `WorkflowExecutor` — step-by-step runner: retries per node, `on_failure` routing, conditional branching, `needs_review` propagation
+- `WorkflowContext` — dot-notation shared state bag (`ctx->get('ocr.text')`, `ctx->set('extracted.total', …)`), serializable for queue persistence
+- `WorkflowResult` — final outcome with `isCompleted()`, `needsReview()`, `isFailed()`, `get(key)`, `nodeResult(id)`, `totalDurationMs`
+- `WorkflowRegistry` — register named workflows, `SmartOCR::runWorkflow('name', $file)`
+- `ProcessWorkflowJob` — `ShouldQueue` job, 3 retries, 30/60/120 s backoff
+- `WorkflowExecution` model + migration — persists queue state (`pending → running → paused → completed → failed`)
+- 14 built-in node types: `InputNode`, `OcrNode`, `ClassifierNode`, `ExtractNode`, `PatternMatcherNode`, `ValidationNode`, `DuplicateCheckNode`, `AgentNode`, `ConditionNode`, `HumanReviewNode`, `TransformNode`, `EventNode`, `CustomNode`, `OutputNode`
+- `ConditionBuilder` sub-builder — `->when(callable, 'node')->otherwise('node')->end()`
+- `AgentNodeBuilder` sub-builder — `->expect()->extract()->validate()->withTrainedAgent()->autoFlag()->end()`
+- 4 events: `WorkflowStarted`, `WorkflowCompleted`, `WorkflowFailed`, `WorkflowNodeExecuted`
+- 4 exceptions: `WorkflowException`, `WorkflowCycleException`, `WorkflowTimeoutException`, `NodeExecutionException`
+- `SmartOCR::workflow(string $name): WorkflowBuilder` facade method
+- `SmartOCR::runWorkflow(string $name, $file): WorkflowResult` facade method
+- `config/smart-ocr.php` — `workflow.max_steps`, `workflow.timeout`, `workflow.queue.*` keys
+- 45 new tests across 4 files: `WorkflowBuilderTest`, `WorkflowExecutorTest`, `WorkflowNodesTest`, `WorkflowIntegrationTest`
+
+#### Training Critical Fixes
+- `TrainedRulesEngine::extractWithConfidence()` — returns `['data', 'confidence']` where `confidence[field]` = matched pattern's `precision_score`
+- `AgentExecutor` — propagates pattern `precision_score` into `fieldConfidence[field]['confidence']` (was always `null`)
+- `TrainedAgent::rollbackToVersion(int $version)` — deactivates all current patterns, reactivates target version patterns, updates `agent.version`
+- `AgentTrainer::rollback(int $version)` — fluent wrapper on model rollback
+- `EvaluationReport::precision(string $field)`, `recall()`, `fpr()`, `fnr()` — per-field precision/recall/FPR/FNR accessors
+- `EvaluationReport::toArray()` — now includes `precision`, `recall`, `fpr`, `fnr`, `tp`, `fp`, `fn`, `tn` per field
+- `ExtractionEvaluator` — reworked inner loop to track explicit TP/FP/FN/TN counts per field
+- 16 new tests in `CriticalFixesTest` covering confidence propagation, rollback, precision/recall, and multi-document-type training
+
+#### README
+- Feature highlights grid with 8 feature pillar badges at the top
+- Workflow Engine section: ASCII architecture diagram, sequential, conditional, agent-node, and named-workflow examples; 14-node reference table
+- Auto Document Agent section: "How It Works" ASCII pipeline diagram (5 steps → AgentResult)
+- Architecture diagram images for Workflow Engine and Document Agent
+
+### Changed
+- `OCRManager::workflow(string $name): WorkflowBuilder` — new method
+- `OCRManager::runWorkflow(string $name, $file, array $inputs = []): WorkflowResult` — new method
+- `SmartOCRServiceProvider` — registers `WorkflowRegistry` as a singleton
+- Version badge updated to `4.2.0`
+
+---
+
 ## [4.1.0] - 2026-12-17
 
 ### Added

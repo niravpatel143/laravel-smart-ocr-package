@@ -2,7 +2,10 @@
 
 namespace LaravelSmartOCR;
 
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use LaravelSmartOCR\Events\DocumentAgentCompleted;
+use LaravelSmartOCR\Listeners\FlagAgentResultForReview;
 use LaravelSmartOCR\Services\OCRManager;
 use LaravelSmartOCR\Services\TemplateManager;
 use LaravelSmartOCR\Services\AICleanupService;
@@ -15,6 +18,7 @@ use LaravelSmartOCR\Console\Commands\CreateTemplateCommand;
 use LaravelSmartOCR\Console\Commands\DoctorCommand;
 use LaravelSmartOCR\Console\Commands\EvalCommand;
 use LaravelSmartOCR\Console\Commands\ProcessDocumentCommand;
+use LaravelSmartOCR\Console\Commands\TrainAgentCommand;
 
 class SmartOCRServiceProvider extends ServiceProvider
 {
@@ -84,9 +88,16 @@ class SmartOCRServiceProvider extends ServiceProvider
                 DoctorCommand::class,
                 EvalCommand::class,
                 ProcessDocumentCommand::class,
+                TrainAgentCommand::class,
             ]);
         }
 
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'smart-ocr');
+
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+
+        Event::listen(DocumentAgentCompleted::class, FlagAgentResultForReview::class);
+
+        $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
     }
 }

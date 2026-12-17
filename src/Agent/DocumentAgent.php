@@ -12,6 +12,7 @@ use LaravelSmartOCR\Events\DocumentClassified;
 use LaravelSmartOCR\Events\DocumentExtractionCompleted;
 use LaravelSmartOCR\Events\DocumentValidationCompleted;
 use LaravelSmartOCR\Services\OCRManager;
+use LaravelSmartOCR\Training\Models\TrainedAgent;
 
 /**
  * Fluent builder for autonomous document processing.
@@ -25,12 +26,14 @@ use LaravelSmartOCR\Services\OCRManager;
  */
 final class DocumentAgent
 {
-    private string   $filePath;
-    private string   $expectedType     = 'unknown';
-    private bool     $doExtract        = false;
-    private bool     $doValidate       = false;
-    private bool     $checkDuplicates  = false;
-    private ?string  $forcedDriver     = null;
+    private string        $filePath;
+    private string        $expectedType    = 'unknown';
+    private bool          $doExtract       = false;
+    private bool          $doValidate      = false;
+    private bool          $checkDuplicates = false;
+    private bool          $autoFlag        = false;
+    private ?TrainedAgent $trainedAgent    = null;
+    private ?string       $forcedDriver    = null;
     private array    $preferredDrivers = [];
     private ?string  $schema           = null;
     private array    $validationRules  = [];
@@ -138,6 +141,37 @@ final class DocumentAgent
         return $clone;
     }
 
+    /**
+     * Run the agent using a named trained agent configuration.
+     * Loads the TrainedAgent from the database by name or slug.
+     * Automatically sets the expected document type from the trained agent.
+     */
+    public function withTrainedAgent(string|TrainedAgent $agent): self
+    {
+        $clone = clone $this;
+        $clone->trainedAgent = $agent instanceof TrainedAgent
+            ? $agent
+            : (TrainedAgent::findByName($agent) ?? throw new \InvalidArgumentException("No trained agent found: '{$agent}'"));
+
+        // Auto-set the expected type from the trained agent's config
+        if ($clone->expectedType === 'unknown' && $clone->trainedAgent->document_type !== 'unknown') {
+            $clone->expectedType = $clone->trainedAgent->document_type;
+        }
+
+        return $clone;
+    }
+
+    /**
+     * Automatically create an AgentReview record when the result needs review.
+     * Writes to the agent_reviews table via AgentReview::tryCreate().
+     */
+    public function autoFlag(bool $flag = true): self
+    {
+        $clone           = clone $this;
+        $clone->autoFlag = $flag;
+        return $clone;
+    }
+
     // ── Execution ─────────────────────────────────────────────────────────
 
     /**
@@ -178,6 +212,14 @@ final class DocumentAgent
 
         event(new DocumentAgentCompleted($result));
 
+        // Persist to review queue when flagging is enabled
+        $shouldFlag = $this->autoFlag
+            || config('smart-ocr.agent.review.auto_flag', false);
+
+        if ($shouldFlag && in_array($result->status, ['needs_review', 'failed', 'partially_completed'], true)) {
+            \LaravelSmartOCR\Models\AgentReview::tryCreate($result, $this->filePath, ocrText: $result->ocrText);
+        }
+
         // Developer callbacks (document content is passed as untrusted data — callbacks must handle safely)
         if ($result->isSuccessful() && $this->onSuccess !== null) {
             ($this->onSuccess)($result->data);
@@ -214,6 +256,10 @@ final class DocumentAgent
     {
         $planner  = new AgentPlanner();
         $executor = new AgentExecutor($this->manager, $planner, $this->duplicateDetector);
+
+        if ($this->trainedAgent !== null) {
+            $executor->setTrainedAgent($this->trainedAgent);
+        }
 
         $driversConfig = $this->config['drivers'] ?? [];
         $defaultDriver = $this->config['default'] ?? 'tesseract';

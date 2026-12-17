@@ -407,6 +407,16 @@ return [
             'require_approval_for_actions' => true,
         ],
 
+        'review' => [
+            // Automatically create an AgentReview record for needs_review / failed / partially_completed results.
+            'auto_flag' => env('SMART_OCR_AGENT_AUTO_FLAG', false),
+
+            // Middleware applied to the /smart-ocr/agent-reviews/* REST routes.
+            // ⚠️  By default these routes are UNAUTHENTICATED.  Add your application's
+            //     auth middleware here, e.g. ['auth:sanctum'] or ['auth', 'can:manage-reviews'].
+            'route_middleware' => [],
+        ],
+
     ],
 
     /*

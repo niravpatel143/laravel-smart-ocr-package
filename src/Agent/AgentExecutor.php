@@ -12,21 +12,33 @@ use LaravelSmartOCR\Agent\Validation\ValidationIssue;
 use LaravelSmartOCR\Extraction\Engines\RulesEngine;
 use LaravelSmartOCR\Services\DocumentClassifier;
 use LaravelSmartOCR\Services\OCRManager;
+use LaravelSmartOCR\Training\Classification\TrainedClassifier;
+use LaravelSmartOCR\Training\Extraction\TrainedRulesEngine;
+use LaravelSmartOCR\Training\Models\TrainedAgent;
+use LaravelSmartOCR\Training\Profiles\TrainedDocumentProfile;
 
 final class AgentExecutor
 {
-    private ProfileRegistry  $profiles;
-    private AgentValidator   $validator;
+    private ProfileRegistry    $profiles;
+    private AgentValidator     $validator;
     private DocumentClassifier $classifier;
+    private ?TrainedAgent      $trainedAgent = null;
 
     public function __construct(
-        private readonly OCRManager       $manager,
-        private readonly AgentPlanner     $planner,
+        private readonly OCRManager        $manager,
+        private readonly AgentPlanner      $planner,
         private readonly DuplicateDetector $duplicateDetector,
     ) {
         $this->profiles   = new ProfileRegistry();
         $this->validator  = new AgentValidator();
         $this->classifier = new DocumentClassifier();
+    }
+
+    public function setTrainedAgent(TrainedAgent $agent): void
+    {
+        $this->trainedAgent = $agent;
+        // Register the trained profile so the registry can resolve it
+        $this->profiles->register(new TrainedDocumentProfile($agent));
     }
 
     public function execute(
@@ -99,6 +111,7 @@ final class AgentExecutor
             suggestedActions:$context->suggestedActions,
             executionReport: $report,
             confidence:      $context->fieldConfidence,
+            ocrText:         $context->ocrResult?->text(),
         );
     }
 
@@ -127,8 +140,9 @@ final class AgentExecutor
                 $ocrResult = $ctx->ocrResult ?? $this->manager->driver($selectedDriver)->read($filePath);
                 $ctx->ocrResult = $ocrResult;
 
-                $types  = $this->profiles->types();
-                $result = $this->classifier->classify($ocrResult, $types);
+                $types      = $this->profiles->types();
+                $classifier = $this->resolveClassifier();
+                $result     = $classifier->classify($ocrResult, $types);
 
                 $minConf = (float) ($config['agent']['classification']['minimum_confidence'] ?? 0.60);
 
@@ -168,7 +182,7 @@ final class AgentExecutor
                 $extractionSchema = $this->resolveSchema($schema, $ctx->detectedType);
                 if ($extractionSchema === null) return true;
 
-                $engine  = new RulesEngine();
+                $engine  = $this->resolveExtractionEngine();
                 $rawData = $engine->extract($ctx->ocrResult, ['properties' => $extractionSchema]);
 
                 // Annotate with evidence from OCR text
@@ -188,7 +202,11 @@ final class AgentExecutor
                 if (! $doValidate) return true;
 
                 $profile = $this->profiles->get($ctx->detectedType);
-                $issues  = $this->validator->validate($ctx->extractedData, $profile, $validationRules);
+                $mergedRules = array_merge(
+                    $this->trainedAgent?->validation_config['rules'] ?? [],
+                    $validationRules,
+                );
+                $issues  = $this->validator->validate($ctx->extractedData, $profile, $mergedRules);
                 $ctx->validationIssues = $issues;
 
                 // Add suggestions if profile exists
@@ -311,5 +329,33 @@ final class AgentExecutor
         }
 
         return null;
+    }
+
+    /** Return the extraction engine — trained if a TrainedAgent is set, default otherwise. */
+    private function resolveExtractionEngine(): RulesEngine|TrainedRulesEngine
+    {
+        if ($this->trainedAgent === null) {
+            return new RulesEngine();
+        }
+
+        $patterns = $this->trainedAgent->learnedPatterns()
+            ->where('is_active', true)
+            ->orderByDesc('precision_score')
+            ->get()
+            ->all();
+
+        return new TrainedRulesEngine(new RulesEngine(), $patterns);
+    }
+
+    /** Return the classifier — trained if a TrainedAgent is set, default otherwise. */
+    private function resolveClassifier(): DocumentClassifier|TrainedClassifier
+    {
+        if ($this->trainedAgent === null) {
+            return $this->classifier;
+        }
+
+        $weights = $this->trainedAgent->classificationWeights()->get()->all();
+
+        return new TrainedClassifier($this->classifier, $weights, $this->trainedAgent->document_type);
     }
 }

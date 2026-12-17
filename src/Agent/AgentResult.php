@@ -12,12 +12,13 @@ final class AgentResult
      */
     public function __construct(
         public readonly string          $documentType,
-        public readonly string          $status,         // completed|needs_review|partially_completed|failed|duplicate
+        public readonly string          $status,          // completed|needs_review|partially_completed|failed|duplicate
         public readonly array           $data,
         public readonly array           $issues,
         public readonly array           $suggestedActions,
         public readonly ExecutionReport $executionReport,
         public readonly array           $confidence = [], // field => confidence|null
+        public readonly ?string         $ocrText    = null,
     ) {}
 
     public function isSuccessful(): bool
@@ -38,6 +39,15 @@ final class AgentResult
     public function isDuplicate(): bool
     {
         return $this->status === 'duplicate';
+    }
+
+    /**
+     * Persist this result to the agent review queue immediately.
+     * Returns the created AgentReview or null if the table does not exist.
+     */
+    public function flag(string $filePath = '', string $reason = '', string $flaggedBy = 'developer'): ?\LaravelSmartOCR\Models\AgentReview
+    {
+        return \LaravelSmartOCR\Models\AgentReview::tryCreate($this, $filePath, $reason, $flaggedBy);
     }
 
     public function toArray(): array

@@ -5,6 +5,7 @@
         "laravel", "ocr", "tesseract", "google-vision", "aws-textract", "azure",
         "mistral", "schema-extraction", "document-parsing", "rag", "pii-redaction", "php"
     ],
+    "version": "4.2.0",
     "license": "MIT",
     "authors": [
         {

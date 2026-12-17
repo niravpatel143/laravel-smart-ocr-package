@@ -34,8 +34,19 @@ final class TrainedRulesEngine
 
     public function extract(OcrResult $result, array $schema): array
     {
-        $data = $this->baseEngine->extract($result, $schema);
-        $text = $result->text();
+        return $this->extractWithConfidence($result, $schema)['data'];
+    }
+
+    /**
+     * Extract fields and return both values and per-field confidence scores.
+     *
+     * @return array{data: array<string,mixed>, confidence: array<string,float|null>}
+     */
+    public function extractWithConfidence(OcrResult $result, array $schema): array
+    {
+        $data       = $this->baseEngine->extract($result, $schema);
+        $text       = $result->text();
+        $confidence = [];
 
         // Group patterns by field for efficient lookup
         $byField = [];
@@ -61,14 +72,15 @@ final class TrainedRulesEngine
                     $extracted = rtrim(trim($m[1]), " \t.,;:\$€£₹¥");
                     if ($extracted !== '') {
                         $type = $schema['properties'][$field]['type'] ?? 'string';
-                        $data[$field] = $this->cast($extracted, $type);
+                        $data[$field]       = $this->cast($extracted, $type);
+                        $confidence[$field] = (float) $lp->precision_score;
                         break;
                     }
                 }
             }
         }
 
-        return $data;
+        return ['data' => $data, 'confidence' => $confidence];
     }
 
     private function cast(string $v, string $type): mixed

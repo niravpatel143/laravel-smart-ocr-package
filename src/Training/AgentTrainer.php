@@ -328,6 +328,25 @@ final class AgentTrainer
         return $this;
     }
 
+    // ── Rollback ──────────────────────────────────────────────────────────
+
+    /**
+     * Roll the agent back to a previously trained version.
+     *
+     * Reactivates the learned patterns from that version; deactivates all
+     * patterns from newer versions.  Classification weights are NOT rolled
+     * back (retrain to restore them).
+     *
+     * @throws \InvalidArgumentException if that version has no saved patterns
+     */
+    public function rollback(int $version): static
+    {
+        $this->requireSaved();
+        $this->model->rollbackToVersion($version);
+        $this->model->refresh();
+        return $this;
+    }
+
     // ── Evaluation ────────────────────────────────────────────────────────
 
     /**

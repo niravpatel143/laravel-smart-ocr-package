@@ -19,6 +19,8 @@ use LaravelSmartOCR\Console\Commands\DoctorCommand;
 use LaravelSmartOCR\Console\Commands\EvalCommand;
 use LaravelSmartOCR\Console\Commands\ProcessDocumentCommand;
 use LaravelSmartOCR\Console\Commands\TrainAgentCommand;
+use LaravelSmartOCR\Workflow\WorkflowExecutor;
+use LaravelSmartOCR\Workflow\WorkflowRegistry;
 
 class SmartOCRServiceProvider extends ServiceProvider
 {
@@ -66,6 +68,12 @@ class SmartOCRServiceProvider extends ServiceProvider
             return new DocumentParser($app);
         });
         $this->app->alias('smart-ocr.parser', DocumentParser::class);
+
+        $this->app->singleton(WorkflowRegistry::class, function ($app) {
+            return new WorkflowRegistry(
+                new WorkflowExecutor($app)
+            );
+        });
     }
 
     public function boot()

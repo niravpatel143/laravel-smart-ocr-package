@@ -7,6 +7,8 @@ use LaravelSmartOCR\Agent\DocumentAgent;
 use LaravelSmartOCR\Results\OcrResult;
 use LaravelSmartOCR\Services\OcrDriverBuilder;
 use LaravelSmartOCR\Testing\SmartOCRFake;
+use LaravelSmartOCR\Workflow\WorkflowBuilder;
+use LaravelSmartOCR\Workflow\WorkflowResult;
 
 /**
  * @method static DocumentAgent agent(mixed $file)
@@ -21,6 +23,8 @@ use LaravelSmartOCR\Testing\SmartOCRFake;
  * @method static array extractQRCode(mixed $document, array $options = [])
  * @method static \Illuminate\Foundation\Bus\PendingDispatch queue(string $filePath, string $driver = null, array $options = [])
  * @method static void extend(string $driver, \Closure $callback)
+ * @method static WorkflowBuilder workflow(string $name)
+ * @method static WorkflowResult runWorkflow(string $name, mixed $file, array $inputs = [])
  *
  * @see \LaravelSmartOCR\Services\OCRManager
  */

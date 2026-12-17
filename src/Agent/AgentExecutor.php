@@ -182,15 +182,24 @@ final class AgentExecutor
                 $extractionSchema = $this->resolveSchema($schema, $ctx->detectedType);
                 if ($extractionSchema === null) return true;
 
-                $engine  = $this->resolveExtractionEngine();
-                $rawData = $engine->extract($ctx->ocrResult, ['properties' => $extractionSchema]);
+                $engine = $this->resolveExtractionEngine();
 
-                // Annotate with evidence from OCR text
+                // If trained engine available, extract with per-field precision confidence
+                if ($engine instanceof TrainedRulesEngine) {
+                    $result  = $engine->extractWithConfidence($ctx->ocrResult, ['properties' => $extractionSchema]);
+                    $rawData = $result['data'];
+                    $patternConfidence = $result['confidence'];
+                } else {
+                    $rawData           = $engine->extract($ctx->ocrResult, ['properties' => $extractionSchema]);
+                    $patternConfidence = [];
+                }
+
+                // Annotate with evidence and confidence from OCR text
                 $text = $ctx->ocrResult->text();
                 foreach ($rawData as $field => $value) {
                     $ctx->fieldConfidence[$field] = [
                         'value'      => $value,
-                        'confidence' => null,
+                        'confidence' => $patternConfidence[$field] ?? null,
                         'evidence'   => $this->findEvidence($text, (string) ($value ?? '')),
                     ];
                 }

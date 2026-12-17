@@ -66,18 +66,50 @@ final class ExtractionEvaluator
             $baseExtracted    = $compareBaseline ? $baseEngine->extract($ocrResult, ['properties' => $schema]) : [];
 
             foreach ($groundTruth as $field => $expected) {
-                $fieldTrained[$field]  = $fieldTrained[$field]  ?? ['correct' => 0, 'total' => 0];
-                $fieldBaseline[$field] = $fieldBaseline[$field] ?? ['correct' => 0, 'total' => 0];
+                $empty = ['tp' => 0, 'fp' => 0, 'fn' => 0, 'tn' => 0, 'correct' => 0, 'total' => 0];
+                $fieldTrained[$field]  = $fieldTrained[$field]  ?? $empty;
+                $fieldBaseline[$field] = $fieldBaseline[$field] ?? $empty;
 
                 $fieldTrained[$field]['total']++;
                 $fieldBaseline[$field]['total']++;
 
-                if ($this->valuesMatch((string) ($trainedExtracted[$field] ?? ''), (string) $expected)) {
+                $expectedStr = (string) $expected;
+                $trainedStr  = (string) ($trainedExtracted[$field] ?? '');
+                $baseStr     = $compareBaseline ? (string) ($baseExtracted[$field] ?? '') : '';
+
+                // Trained engine metrics
+                $trainedMatch = $this->valuesMatch($trainedStr, $expectedStr);
+                if ($trainedMatch) {
+                    $fieldTrained[$field]['correct']++;
+                    $fieldTrained[$field]['tp']++;
+                } elseif ($trainedStr !== '' && $expectedStr !== '') {
+                    $fieldTrained[$field]['fp']++;
+                    $fieldTrained[$field]['fn']++;
+                } elseif ($trainedStr === '' && $expectedStr !== '') {
+                    $fieldTrained[$field]['fn']++;
+                } elseif ($trainedStr !== '' && $expectedStr === '') {
+                    $fieldTrained[$field]['fp']++;
+                } else {
+                    $fieldTrained[$field]['tn']++;
                     $fieldTrained[$field]['correct']++;
                 }
 
-                if ($compareBaseline && $this->valuesMatch((string) ($baseExtracted[$field] ?? ''), (string) $expected)) {
-                    $fieldBaseline[$field]['correct']++;
+                if ($compareBaseline) {
+                    $baseMatch = $this->valuesMatch($baseStr, $expectedStr);
+                    if ($baseMatch) {
+                        $fieldBaseline[$field]['correct']++;
+                        $fieldBaseline[$field]['tp']++;
+                    } elseif ($baseStr !== '' && $expectedStr !== '') {
+                        $fieldBaseline[$field]['fp']++;
+                        $fieldBaseline[$field]['fn']++;
+                    } elseif ($baseStr === '' && $expectedStr !== '') {
+                        $fieldBaseline[$field]['fn']++;
+                    } elseif ($baseStr !== '' && $expectedStr === '') {
+                        $fieldBaseline[$field]['fp']++;
+                    } else {
+                        $fieldBaseline[$field]['tn']++;
+                        $fieldBaseline[$field]['correct']++;
+                    }
                 }
             }
         }
@@ -130,11 +162,27 @@ final class ExtractionEvaluator
     {
         $report = [];
         foreach ($fieldCounts as $field => $counts) {
-            $accuracy           = $counts['total'] > 0 ? $counts['correct'] / $counts['total'] : 0.0;
+            $tp  = $counts['tp'] ?? 0;
+            $fp  = $counts['fp'] ?? 0;
+            $fn  = $counts['fn'] ?? 0;
+            $tn  = $counts['tn'] ?? 0;
+
+            $accuracy  = $counts['total'] > 0 ? $counts['correct'] / $counts['total'] : 0.0;
+            $precision = ($tp + $fp) > 0 ? $tp / ($tp + $fp) : 0.0;
+            $recall    = ($tp + $fn) > 0 ? $tp / ($tp + $fn) : 0.0;
+            $fpr       = ($fp + $tn) > 0 ? $fp / ($fp + $tn) : 0.0;
+
             $report[$field] = [
-                'accuracy' => round($accuracy, 4),
-                'correct'  => $counts['correct'],
-                'total'    => $counts['total'],
+                'accuracy'  => round($accuracy, 4),
+                'precision' => round($precision, 4),
+                'recall'    => round($recall, 4),
+                'fpr'       => round($fpr, 4),
+                'correct'   => $counts['correct'],
+                'total'     => $counts['total'],
+                'tp'        => $tp,
+                'fp'        => $fp,
+                'fn'        => $fn,
+                'tn'        => $tn,
             ];
         }
         return $report;

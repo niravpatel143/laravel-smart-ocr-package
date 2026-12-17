@@ -18,6 +18,9 @@ use LaravelSmartOCR\Drivers\TesseractDriver;
 use LaravelSmartOCR\Agent\DocumentAgent;
 use LaravelSmartOCR\Exceptions\DriverNotAvailableException;
 use LaravelSmartOCR\Results\OcrResult;
+use LaravelSmartOCR\Workflow\WorkflowBuilder;
+use LaravelSmartOCR\Workflow\WorkflowRegistry;
+use LaravelSmartOCR\Workflow\WorkflowResult;
 
 class OCRManager extends Manager
 {
@@ -224,6 +227,33 @@ class OCRManager extends Manager
     public function agent(mixed $file): DocumentAgent
     {
         return new DocumentAgent($this, $file, $this->config->get('smart-ocr', []));
+    }
+
+    /**
+     * Create a new WorkflowBuilder for the given workflow name.
+     *
+     * Usage:
+     *   SmartOCR::workflow('invoice-pipeline')
+     *       ->input()
+     *       ->ocr()
+     *       ->classify()
+     *       ->output()
+     *       ->build();
+     */
+    public function workflow(string $name): WorkflowBuilder
+    {
+        return new WorkflowBuilder($name);
+    }
+
+    /**
+     * Run a named workflow from the registry.
+     *
+     * Usage:
+     *   SmartOCR::runWorkflow('invoice-pipeline', $filePath);
+     */
+    public function runWorkflow(string $name, mixed $file, array $inputs = []): WorkflowResult
+    {
+        return app(WorkflowRegistry::class)->run($name, $file, $inputs);
     }
 
     public function queue($document, ?string $driver = null, array $options = []): \Illuminate\Foundation\Bus\PendingDispatch

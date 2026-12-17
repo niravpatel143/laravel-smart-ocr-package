@@ -5,7 +5,23 @@
 [![License](https://img.shields.io/packagist/l/laravelsmartocr/laravel-smart-ocr.svg)](https://packagist.org/packages/laravelsmartocr/laravel-smart-ocr)
 [![PHP](https://img.shields.io/badge/PHP-%5E8.0-blue)](https://www.php.net/)
 [![Laravel](https://img.shields.io/badge/Laravel-9%2F10%2F11%2F12%2F13-red)](https://laravel.com/)
-[![Version](https://img.shields.io/badge/version-4.1.0-brightgreen)](https://github.com/laravelsmartocr/laravel-smart-ocr/releases)
+[![Version](https://img.shields.io/badge/version-4.2.0-brightgreen)](https://github.com/laravelsmartocr/laravel-smart-ocr/releases)
+[![Workflow Engine](https://img.shields.io/badge/Workflow_Engine-v4.2.0-38bdf8)](https://github.com/laravelsmartocr/laravel-smart-ocr)
+[![Agent Training](https://img.shields.io/badge/Agent_Training-Local_ML-a78bfa)](https://github.com/laravelsmartocr/laravel-smart-ocr)
+
+<div align="center">
+
+| 🔍 OCR | 🤖 Document Agent | 🔀 Workflow Engine | 🧠 Agent Training |
+|:---:|:---:|:---:|:---:|
+| 9 drivers, 1 API | Classify → Extract → Validate | Fluent pipeline DSL | Learn from examples |
+| **Free · Offline · Cloud** | **Queue · Review · Events** | **Branching · Retries · Queue** | **Local ML · No API key** |
+
+| 🛡️ PII Redaction | 📊 Review Queue | 📄 Schema Extraction | 🧩 RAG / Markdown |
+|:---:|:---:|:---:|:---:|
+| 7 entity types | REST API · Approve/Reject | Typed PHP classes | Chunk for vector stores |
+| **Email · Phone · Card · SSN** | **Human-in-the-loop** | **Attributes-based mapping** | **Heading-aware chunks** |
+
+</div>
 
 > **The #1 OCR package for Laravel.** Extract text, tables, bounding boxes, and form fields from images, scanned PDFs, invoices, receipts, and contracts — using **9 providers** behind a single unified API. Train document agents on your own examples and achieve measurable extraction improvements — no AI API required.
 
@@ -624,6 +640,49 @@ $type = $result->classify(); // ['type' => 'invoice', 'confidence' => 0.75]
 
 ## Auto Document Agent
 
+### How It Works
+
+```
+                    ┌─────────────────────────────────┐
+                    │      DocumentAgent::run()        │
+                    └────────────┬────────────────────┘
+                                 │
+              ┌──────────────────▼──────────────────────┐
+              │  Step 1: OCR  (chosen driver)            │
+              │  OcrResult { text, confidence, pages }   │
+              └──────────────────┬──────────────────────┘
+                                 │
+              ┌──────────────────▼──────────────────────┐
+              │  Step 2: Classify  (DocumentClassifier)  │
+              │  type=invoice  confidence=0.92           │
+              └──────────────────┬──────────────────────┘
+                                 │
+              ┌──────────────────▼──────────────────────┐
+              │  Step 3: Extract  (TrainedRulesEngine    │
+              │  or DefaultExtractor)                    │
+              │  data={invoice_number, total, due_date}  │
+              │  fieldConfidence={total: 0.97}           │
+              └──────────────────┬──────────────────────┘
+                                 │
+              ┌──────────────────▼──────────────────────┐
+              │  Step 4: Validate  (Laravel rules)       │
+              │  issues=[ValidationIssue{field,msg}]     │
+              └──────────────────┬──────────────────────┘
+                                 │
+              ┌──────────────────▼──────────────────────┐
+              │  Step 5: Duplicate Check (optional)      │
+              └──────────────────┬──────────────────────┘
+                                 │
+                    ┌────────────▼────────────┐
+                    │      AgentResult         │
+                    │  status: completed       │
+                    │  data:   {fields}        │
+                    │  confidence: 0.94        │
+                    │  issues: []              │
+                    │  suggestedActions: []    │
+                    └─────────────────────────┘
+```
+
 Process a document through a full classify → extract → validate → deduplicate pipeline in one call:
 
 ```php
@@ -649,6 +708,136 @@ use LaravelSmartOCR\Jobs\ProcessAgentJob;
 ProcessAgentJob::dispatch('/path/to/invoice.pdf', expectedType: 'invoice', doExtract: true);
 // 3 retries · 30/60/120 s backoff · fires DocumentAgentCompleted / DocumentAgentFailed events
 ```
+
+---
+
+## Workflow Engine
+
+Build reusable document-processing pipelines with a fluent PHP DSL. Define once, run inline or via Laravel queue.
+
+### How It Works
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                     WorkflowBuilder (DSL)                       │
+│  ->input() ->ocr() ->classify() ->extract() ->validate()        │
+│  ->condition()->when(fn, 'node-a')->otherwise('node-b')->end()  │
+│  ->agent()->expect('invoice')->withTrainedAgent('x')->end()     │
+│  ->humanReview() ->output() ->build()                           │
+└──────────────────────────┬──────────────────────────────────────┘
+                           │ WorkflowDefinition (validated, serializable)
+                           ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                     WorkflowExecutor                            │
+│                                                                 │
+│  input ──► ocr ──► classify ──► condition ──► invoice-node ──► output  │
+│                                     │                                   │
+│                                     └──► receipt-node ──► output        │
+│                                     │                                   │
+│                                     └──► generic-node ──► output        │
+│                                                                 │
+│  • Each node reads/writes WorkflowContext (dot-notation)        │
+│  • On failure: retry N times, skip, or route to error node      │
+│  • On needs_review: whole workflow status = needs_review        │
+└──────────────────────────┬──────────────────────────────────────┘
+                           │ WorkflowResult
+                           ▼
+            $result->get('extracted.total')   // '1320.00'
+            $result->isCompleted()            // true
+            $result->needsReview()            // false
+            $result->nodeResult('ocr')->durationMs
+```
+
+### Sequential Pipeline
+
+```php
+use LaravelSmartOCR\Facades\SmartOCR;
+
+$result = SmartOCR::workflow('invoice-pipeline')
+    ->input()
+    ->ocr()
+    ->classify()
+    ->extract()
+    ->validate(['invoice_number' => 'required', 'total' => 'required|numeric'])
+    ->output()
+    ->build();
+
+$ctx    = WorkflowContext::withFile('/path/to/invoice.pdf');
+$result = (new WorkflowExecutor(app()))->run($def, $ctx);
+
+echo $result->get('classification.type');  // 'invoice'
+echo $result->get('extracted.total');      // '1320.00'
+echo $result->totalDurationMs;             // e.g. 142.3
+```
+
+### Conditional Branching
+
+```php
+SmartOCR::workflow('smart-router')
+    ->input()->ocr()->classify()
+    ->condition('router')
+        ->when(fn($ctx) => $ctx->get('classification.type') === 'invoice', 'process-invoice')
+        ->when(fn($ctx) => $ctx->get('classification.type') === 'receipt',  'process-receipt')
+        ->otherwise('process-other')
+    ->end()
+    ->custom('process-invoice', fn($ctx) => ...)->then('output')
+    ->custom('process-receipt', fn($ctx) => ...)->then('output')
+    ->custom('process-other',   fn($ctx) => ...)->then('output')
+    ->output()
+    ->build();
+// Only the matching branch executes — others are skipped entirely
+```
+
+### Agent Node — Full Pipeline in One Node
+
+```php
+SmartOCR::workflow('trained-pipeline')
+    ->input()
+    ->agent('extractor')
+        ->expect('invoice')
+        ->extract()
+        ->validate(['invoice_number' => 'required'])
+        ->withTrainedAgent('nexus-invoice-agent')   // use locally-trained ML model
+        ->autoFlag('needs_review')
+    ->end()
+    ->humanReview('review', ['flag_on' => 'needs_review'])
+    ->output()
+    ->build();
+```
+
+### Register & Run Named Workflows
+
+```php
+// In AppServiceProvider::boot()
+SmartOCR::registerWorkflow(
+    SmartOCR::workflow('invoice-pipeline')->input()->ocr()->classify()->output()->build()
+);
+
+// Anywhere in your app:
+$result = SmartOCR::runWorkflow('invoice-pipeline', '/path/to/file.pdf');
+
+// Or dispatch to queue (3 retries, 30/60/120 s backoff):
+ProcessWorkflowJob::dispatch('invoice-pipeline', '/path/to/file.pdf');
+```
+
+### 14 Built-in Node Types
+
+| Node | Method | Purpose |
+|---|---|---|
+| `InputNode` | `->input()` | Reads file into context |
+| `OcrNode` | `->ocr()` | Runs OCR engine |
+| `ClassifierNode` | `->classify()` | Detects document type |
+| `ExtractNode` | `->extract()` | Extracts fields |
+| `PatternMatcherNode` | `->patternMatch()` | Regex field extraction |
+| `ValidationNode` | `->validate($rules)` | Laravel-style validation |
+| `DuplicateCheckNode` | `->duplicateCheck()` | Prevents reprocessing |
+| `AgentNode` | `->agent()->...->end()` | Full agent pipeline |
+| `ConditionNode` | `->condition()->when()->end()` | Conditional routing |
+| `HumanReviewNode` | `->humanReview()` | Flags for manual review |
+| `TransformNode` | `->transform($id, $fn)` | Transform any context value |
+| `EventNode` | `->fireEvent($id, $class)` | Fire Laravel event |
+| `CustomNode` | `->custom($id, $handler)` | Any closure or class |
+| `OutputNode` | `->output()` | Finalises result |
 
 ---
 

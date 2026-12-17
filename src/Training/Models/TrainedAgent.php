@@ -71,6 +71,40 @@ class TrainedAgent extends Model
             ->update(['is_active' => false]);
     }
 
+    /**
+     * Roll back to a previously trained version.
+     *
+     * Deactivates all current-version patterns and reactivates the patterns
+     * from the requested version. Classification weights are NOT rolled back
+     * (they are version-less); retrain to restore them.
+     *
+     * @throws \InvalidArgumentException if no patterns exist for the target version
+     */
+    public function rollbackToVersion(int $version): void
+    {
+        $exists = $this->learnedPatterns()
+            ->where('agent_version', $version)
+            ->exists();
+
+        if (! $exists) {
+            throw new \InvalidArgumentException(
+                "Agent '{$this->name}' has no learned patterns for version {$version}. " .
+                "Available versions may have been pruned. Retrain to create a new version."
+            );
+        }
+
+        // Deactivate all patterns
+        $this->learnedPatterns()->update(['is_active' => false]);
+
+        // Reactivate the target version
+        $this->learnedPatterns()
+            ->where('agent_version', $version)
+            ->update(['is_active' => true]);
+
+        $this->update(['version' => $version]);
+        $this->refresh();
+    }
+
     public function fieldDefinitionFor(string $name): ?array
     {
         foreach ($this->field_definitions ?? [] as $def) {

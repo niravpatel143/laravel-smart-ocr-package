@@ -15,6 +15,7 @@ use LaravelSmartOCR\Drivers\OpenAiCompatibleDriver;
 use LaravelSmartOCR\Drivers\OpenAIVisionDriver;
 use LaravelSmartOCR\Drivers\PdfTextDriver;
 use LaravelSmartOCR\Drivers\TesseractDriver;
+use LaravelSmartOCR\Agent\DocumentAgent;
 use LaravelSmartOCR\Exceptions\DriverNotAvailableException;
 use LaravelSmartOCR\Results\OcrResult;
 
@@ -212,6 +213,17 @@ class OCRManager extends Manager
     public function read($document, array $options = []): OcrResult
     {
         return $this->driver()->read($document, $options);
+    }
+
+    /**
+     * Create an Auto Document Agent for the given file.
+     *
+     * Usage:
+     *   $result = SmartOCR::agent($file)->expect('invoice')->extract()->validate()->run();
+     */
+    public function agent(mixed $file): DocumentAgent
+    {
+        return new DocumentAgent($this, $file, $this->config->get('smart-ocr', []));
     }
 
     public function queue($document, ?string $driver = null, array $options = []): \Illuminate\Foundation\Bus\PendingDispatch

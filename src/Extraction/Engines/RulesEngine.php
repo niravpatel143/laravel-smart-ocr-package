@@ -49,7 +49,7 @@ class RulesEngine
 
     private function cast(string $v, string $type): mixed
     {
-        $v = trim($v, " \t\n\r\0\x0B$€£¥₹,");
+        $v = trim($v, " \t\n\r\0\x0B\$€£¥₹,");
         return match ($type) {
             'number' => is_numeric(str_replace(',', '', $v)) ? (float)str_replace(',', '', $v) : null,
             'integer' => is_numeric($v) ? (int)$v : null,

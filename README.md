@@ -5,9 +5,9 @@
 [![License](https://img.shields.io/packagist/l/laravelsmartocr/laravel-smart-ocr.svg)](https://packagist.org/packages/laravelsmartocr/laravel-smart-ocr)
 [![PHP](https://img.shields.io/badge/PHP-%5E8.0-blue)](https://www.php.net/)
 [![Laravel](https://img.shields.io/badge/Laravel-9%2F10%2F11%2F12%2F13-red)](https://laravel.com/)
-[![Version](https://img.shields.io/badge/version-3.0.0-brightgreen)](https://github.com/laravelsmartocr/laravel-smart-ocr/releases)
+[![Version](https://img.shields.io/badge/version-4.1.0-brightgreen)](https://github.com/laravelsmartocr/laravel-smart-ocr/releases)
 
-> **The #1 OCR package for Laravel.** Extract text, tables, bounding boxes, and form fields from images, scanned PDFs, invoices, receipts, and contracts — using **9 providers** behind a single unified API.
+> **The #1 OCR package for Laravel.** Extract text, tables, bounding boxes, and form fields from images, scanned PDFs, invoices, receipts, and contracts — using **9 providers** behind a single unified API. Train document agents on your own examples and achieve measurable extraction improvements — no AI API required.
 
 **One API. Nine drivers. One normalized result.**
 
@@ -119,7 +119,9 @@ $type = $result->classify(['invoice', 'receipt', 'contract']);
 - [Markdown & RAG](#markdown--rag)
 - [Smart Routing](#smart-routing)
 - [PII Redaction & Classification](#pii-redaction--classification)
-- [Human Review](#human-review)
+- [Auto Document Agent](#auto-document-agent)
+- [Human Review Queue](#human-review-queue)
+- [Agent Training & Learning](#agent-training--learning)
 - [Evaluation](#evaluation)
 - [Fluent API](#fluent-api)
 - [Table Extraction](#table-extraction)
@@ -620,26 +622,167 @@ $type = $result->classify(); // ['type' => 'invoice', 'confidence' => 0.75]
 
 ---
 
-## Human Review
+## Auto Document Agent
 
-Publish the migration and run it:
-```bash
-php artisan vendor:publish --tag=smart-ocr-migrations
-php artisan migrate
-```
+Process a document through a full classify → extract → validate → deduplicate pipeline in one call:
 
-Then flag low-confidence fields for review:
 ```php
-$result = SmartOCR::from($file)->extract(Invoice::class);
+use LaravelSmartOCR\Facades\SmartOCR;
 
-// Fields below 0.85 confidence go to the review queue
-$reviews = $result->sendToReview(threshold: 0.85, documentHash: hash_file('sha256', $file));
+$result = SmartOCR::agent('/path/to/invoice.pdf')
+    ->expect('invoice')   // optional type hint
+    ->extract()
+    ->validate()
+    ->checkDuplicates()
+    ->run();
 
-// Later, approve or correct
-$review->approve();
-$review->correct('INV-2026-001');
-echo $review->final(); // corrected value
+echo $result->status;                    // completed | needs_review | failed
+echo $result->data['invoice_number'];    // INV-2026-0042
+echo $result->data['total'];             // 6000.00
+echo $result->confidence;                // 0.94
 ```
+
+**Run asynchronously via queue:**
+```php
+use LaravelSmartOCR\Jobs\ProcessAgentJob;
+
+ProcessAgentJob::dispatch('/path/to/invoice.pdf', expectedType: 'invoice', doExtract: true);
+// 3 retries · 30/60/120 s backoff · fires DocumentAgentCompleted / DocumentAgentFailed events
+```
+
+---
+
+## Human Review Queue
+
+Migrations run automatically — no `vendor:publish` needed.
+
+**Auto-flag results for review** (enable in config):
+```php
+// config/smart-ocr.php
+'agent' => [
+    'review' => [
+        'auto_flag' => true,   // creates AgentReview for needs_review / failed results
+    ],
+],
+```
+
+**REST API** — list, approve, and reject reviews:
+```bash
+GET  /smart-ocr/agent-reviews          # list (filter: ?status=pending&document_type=invoice)
+GET  /smart-ocr/agent-reviews/{id}     # show
+POST /smart-ocr/agent-reviews/{id}/approve
+POST /smart-ocr/agent-reviews/{id}/reject
+```
+
+**Protect the API** (unauthenticated by default):
+```php
+// config/smart-ocr.php
+'agent' => [
+    'review' => [
+        'route_middleware' => ['auth:sanctum', 'can:manage-reviews'],
+    ],
+],
+```
+
+**Approve in code:**
+```php
+use LaravelSmartOCR\Models\AgentReview;
+
+$review = AgentReview::pending()->forType('invoice')->oldest()->first();
+$review->approve(reviewerId: auth()->id(), notes: 'Verified against paper copy');
+
+// Use approved review as a training example
+$trainer->addExampleFromApprovedReview($review);
+```
+
+---
+
+## Agent Training & Learning
+
+Teach the agent to extract fields that use **non-standard labels** in your documents — no AI API required, everything runs locally.
+
+**The problem:** a document that says `BILL REF:` instead of `Invoice Number:` will return `null` for `invoice_number` with the default engine.
+
+**The solution:** train an agent on 3–5 labelled examples and accuracy jumps from 0 % → 100 % on new documents.
+
+```php
+use LaravelSmartOCR\Training\AgentTrainer;
+
+// 1. Create the agent and define its fields
+$trainer = AgentTrainer::create('nexus-invoice-agent')
+    ->forType('invoice')
+    ->field('invoice_number', description: 'Invoice or bill reference number')
+    ->field('date',           description: 'Invoice date or issue date')
+    ->field('total',          type: 'currency', description: 'Total amount due')
+    ->save();
+
+// 2. Add labelled training examples
+$trainer->addExample($ocrText1, ['invoice_number' => 'CS-2024-0101', 'total' => '4,200.00']);
+$trainer->addExample($ocrText2, ['invoice_number' => 'CS-2024-0187', 'total' => '7,200.00']);
+$trainer->addExample($ocrText3, ['invoice_number' => 'CS-2024-0255', 'total' => '8,760.00']);
+
+// 3. Train — PatternLearner derives regex patterns, ClassificationLearner derives term weights
+$trainer->train();
+
+// 4. Evaluate on a holdout document never used in training
+$report = $trainer->evaluate();
+echo $report->improvement('invoice_number');  // e.g. +1.0 (0% → 100%)
+echo $report->overallImprovement();           // overall delta
+```
+
+**Use the trained agent in your pipeline:**
+```php
+$result = SmartOCR::agent($filePath)
+    ->extract()
+    ->withTrainedAgent('nexus-invoice-agent')
+    ->run();
+
+echo $result->data['invoice_number'];  // CS-2024-0312  ✓
+```
+
+**Evaluate on a held-out test set (no data leakage):**
+```php
+use LaravelSmartOCR\Training\Evaluation\ExtractionEvaluator;
+
+$holdout = [
+    ['ocr_text' => $unseenDoc, 'ground_truth' => ['invoice_number' => 'CS-2024-0312']],
+];
+
+$report = (new ExtractionEvaluator())->evaluateHoldout($agent, $holdout);
+echo $report->accuracy('invoice_number');         // 1.0
+echo $report->baselineAccuracy('invoice_number'); // 0.0
+```
+
+**Load and incrementally retrain:**
+```php
+$trainer = AgentTrainer::load('nexus-invoice-agent');
+$trainer->addExample($newText, $newGroundTruth);
+$trainer->train(); // increments version, deactivates old patterns
+```
+
+**Train from the CLI:**
+```bash
+php artisan smart-ocr:train nexus-invoice-agent
+php artisan smart-ocr:train nexus-invoice-agent --evaluate   # print accuracy report
+```
+
+**How pattern learning works:**
+
+1. Find where each ground-truth value appears in the OCR text
+2. Extract the label prefix (e.g. `BILL REF:`)
+3. Generalise to a regex: `/\bbill[\s\-_#\.]*ref\b[\s\-_#:\.\=\|]+([^\n\r]{1,100})/i`
+4. Score precision on all training examples — discard patterns below threshold
+5. Store in `learned_patterns` table with precision score, hit count, version
+
+**Database tables created automatically:**
+
+| Table | Purpose |
+|---|---|
+| `agent_reviews` | Review queue records with OCR text |
+| `trained_agents` | Named agent configurations and versions |
+| `training_examples` | Labelled OCR text + ground truth |
+| `learned_patterns` | Derived regex patterns with precision scores |
+| `classification_weights` | Term weights for document type classification |
 
 ---
 

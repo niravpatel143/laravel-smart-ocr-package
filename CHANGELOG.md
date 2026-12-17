@@ -5,6 +5,73 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.0] - 2026-12-17
+
+### Added
+
+#### Review Queue
+- `AgentReview` model — stores extracted data, OCR text, issues, suggested actions, and review status per document
+- `AgentReview::createFromResult()` / `approve()` / `reject()` — workflow transitions with reviewer ID and notes
+- `FlagAgentResultForReview` listener — auto-creates reviews for `needs_review`, `failed`, `partially_completed` results when `auto_flag = true`
+- `AgentReviewFlagged` and `AgentReviewResolved` events
+- `AgentReviewController` — REST API: `index`, `show`, `approve`, `reject`
+- Review routes `GET|POST /smart-ocr/agent-reviews/*` with configurable auth middleware via `smart-ocr.agent.review.route_middleware`
+- `ocr_text` column on `agent_reviews` — stores raw OCR text so approved reviews become training examples
+
+#### Local Agent Training & Learning Engine
+- `AgentTrainer` fluent builder: `create()` / `load()` → `forType()` → `field()` → `save()` → `addExample()` → `train()` → `evaluate()`
+- `AgentTrainer::addExampleFromApprovedReview()` — convert approved human corrections into training data automatically
+- `PatternLearner` — derives regex extraction patterns from labelled OCR examples; scores by precision; discards patterns below configurable threshold
+- `ClassificationLearner` — term-frequency weights; terms in ≥ 50 % of training examples get weight 1.0–5.0
+- `TrainedRulesEngine` — wraps `RulesEngine`, applies learned patterns; overrides baseline when pattern precision ≥ 0.80
+- `TrainedClassifier` — wraps `DocumentClassifier`, boosts scores using learned term weights
+- `TrainedDocumentProfile` — dynamic field schema built from `TrainedAgent.field_definitions`
+- `ExtractionEvaluator` — per-field accuracy before and after training
+- `ExtractionEvaluator::evaluateHoldout()` — honest evaluation on data **not** used during training
+- `EvaluationReport` — `accuracy()`, `baselineAccuracy()`, `improvement()`, `improvedFields()`, `overallImprovement()`
+- `DocumentAgent::withTrainedAgent(string|TrainedAgent)` — inject trained agent into the processing pipeline
+- `AgentResult::$ocrText` — raw OCR text stored for training workflows
+- `php artisan smart-ocr:train {agent} [--evaluate]` — train an agent and print evaluation report
+- 6 database migrations: `agent_reviews`, `trained_agents`, `training_examples`, `learned_patterns`, `classification_weights`, `ocr_text` on `agent_reviews`
+- `loadMigrationsFrom()` in `SmartOCRServiceProvider` — migrations run automatically without manual publishing
+
+#### Tests (90 new, all passing)
+- `PatternLearnerTest`, `ClassificationLearnerTest`, `AgentTrainerTest`, `ExtractionEvaluatorTest` — 36 unit tests
+- `AgentReviewTest` — 15 review lifecycle tests
+- `TrainingSystemAuditTest` — train/test split, unseen layouts, false-positive rates, data isolation, offline operation, cascade deletes (23 tests)
+- `MigrationRollbackTest` — all 5 new tables roll back cleanly (10 tests)
+- `AgentReviewSecurityTest` — auth gap documented, job retry config, no secrets in job payload (8 tests)
+
+### Changed
+- `SmartOCRServiceProvider` — `loadMigrationsFrom()` added; no need to publish migrations manually
+- `config/smart-ocr.php` — `agent.review.route_middleware` key added (default `[]`)
+- Review routes apply `route_middleware` dynamically from config
+
+### Fixed
+- `ExtractionEvaluator::evaluate()` docblock warns about data leakage when called without explicit examples; use `evaluateHoldout()` for unbiased measurement
+
+### Security
+- Review API is unauthenticated by default — set `agent.review.route_middleware => ['auth:sanctum']` to protect document PII
+- `ProcessAgentJob` verified to not serialize API keys into queue payload
+
+---
+
+## [4.0.0] - 2026-12-10
+
+### Added
+- Auto Document Agent — `SmartOCR::agent($file)` fluent pipeline
+- `DocumentAgent` with `extract()`, `validate()`, `checkDuplicates()`, `expect()`, `using()`, `prefer()`, `schema()`, `run()` steps
+- `AgentResult` — immutable result: `status`, `data`, `issues`, `suggestedActions`, `executionReport`, `confidence`
+- `AgentExecutor` — step-based engine: classify → extract_fields → validate_fields → check_duplicates
+- `DocumentClassifier` — keyword-based document type scoring
+- `RulesEngine` — regex/heuristic field extraction with type casting (string, currency, number, date, boolean)
+- `DocumentProfile` / `DocumentProfileRegistry` — pluggable field schemas per document type
+- `ProcessAgentJob` — queue-ready job with 3 retries and exponential backoff (30 / 60 / 120 s)
+- `DocumentAgentCompleted`, `DocumentAgentFailed`, `DocumentAgentNeedsReview`, `DocumentAgentStarted` events
+- Built-in profiles: invoice, receipt, contract, bank_statement, purchase_order, tax_form, medical_record, insurance_claim, payslip, delivery_note
+
+---
+
 ## [3.0.0] - 2026-09-25
 
 ### Added

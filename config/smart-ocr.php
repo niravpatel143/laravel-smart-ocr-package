@@ -367,6 +367,50 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Auto Document Agent
+    |--------------------------------------------------------------------------
+    |
+    | Configuration for the autonomous document processing agent.
+    |
+    */
+    'agent' => [
+
+        'enabled' => env('SMART_OCR_AGENT_ENABLED', true),
+
+        'ai' => [
+            'enabled' => env('SMART_OCR_AGENT_AI_ENABLED', false),
+            'driver'  => null,
+        ],
+
+        'classification' => [
+            'enabled'            => true,
+            'minimum_confidence' => env('SMART_OCR_AGENT_MIN_CONFIDENCE', 0.60),
+        ],
+
+        'extraction' => [
+            'engine' => 'rules',
+        ],
+
+        'validation' => [
+            'enabled' => true,
+            'strict'  => false,
+        ],
+
+        'duplicates' => [
+            'enabled'  => false,
+            'strategy' => 'sha256',
+        ],
+
+        'execution' => [
+            'max_steps'                    => 20,
+            'allow_external_services'      => false,
+            'require_approval_for_actions' => true,
+        ],
+
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Schema Extraction
     |--------------------------------------------------------------------------
     |

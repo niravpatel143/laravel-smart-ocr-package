@@ -3,11 +3,13 @@ namespace LaravelSmartOCR\Facades;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Facade;
+use LaravelSmartOCR\Agent\DocumentAgent;
 use LaravelSmartOCR\Results\OcrResult;
 use LaravelSmartOCR\Services\OcrDriverBuilder;
 use LaravelSmartOCR\Testing\SmartOCRFake;
 
 /**
+ * @method static DocumentAgent agent(mixed $file)
  * @method static OcrDriverBuilder driver(string $driver = null)
  * @method static OcrDriverBuilder from(mixed $source)
  * @method static OcrResult read(mixed $document, array $options = [])

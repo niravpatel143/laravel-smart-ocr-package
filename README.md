@@ -2,6 +2,8 @@
 
 **Laravel Smart OCR** is a multi-provider OCR package for Laravel and PHP. Read images, scanned PDFs, invoices, receipts and contracts with **Tesseract (free, offline)**, **Google Cloud Vision**, **AWS Textract**, **Azure AI Vision**, **Mistral OCR**, **Claude**, **OpenAI GPT-4o** or **Ollama**, all behind one API.
 
+Go beyond OCR with a built-in **AI document agent** that classifies, extracts, validates and de-duplicates documents in one call, a **workflow engine** for document automation pipelines, and **local agent training** that learns your document layouts from a few examples, with no AI API key needed. Everything you need for intelligent document processing (IDP) in Laravel.
+
 [![Latest Stable Version](https://img.shields.io/packagist/v/laravelsmartocr/laravel-smart-ocr.svg)](https://packagist.org/packages/laravelsmartocr/laravel-smart-ocr)
 [![Total Downloads](https://img.shields.io/packagist/dt/laravelsmartocr/laravel-smart-ocr.svg)](https://packagist.org/packages/laravelsmartocr/laravel-smart-ocr)
 [![Monthly Downloads](https://img.shields.io/packagist/dm/laravelsmartocr/laravel-smart-ocr.svg)](https://packagist.org/packages/laravelsmartocr/laravel-smart-ocr/stats)
@@ -1230,6 +1232,7 @@ Reports: Tesseract binary and version, installed language packs, Ghostscript, an
 - **Scanned PDF to text**: make archives searchable or feed them to an LLM / RAG pipeline
 - **Forms & tables**: key-value form fields and structured tables (AWS Textract, LLM drivers)
 - **Bank statements, purchase orders, delivery notes**: train a document agent on your own examples
+- **Accounts payable automation**: an AI agent classifies, extracts, validates and flags duplicate invoices, then sends low-confidence ones to human review
 
 ---
 
@@ -1252,6 +1255,15 @@ AWS Textract is strongest for tables and forms, Google Vision and Azure for mult
 
 ### Can I use OCR output for RAG or AI search?
 Yes. `$result->toMarkdown()` keeps headings and tables, and `$result->chunks(maxTokens: 500)` returns heading-aware chunks ready for a vector store.
+
+### How do I automate document processing in Laravel with an AI agent?
+Call `SmartOCR::agent($file)->extract()->validate()->checkDuplicates()->run()`. The agent classifies the document, extracts its fields, validates them and checks for duplicates, then returns `completed`, `needs_review` or `failed`. Run it on the queue with `ProcessAgentJob`. See [Auto Document Agent](#auto-document-agent).
+
+### Can I train the OCR agent on my own documents without an AI API?
+Yes. `AgentTrainer` learns extraction patterns from 3–5 labelled examples and runs entirely on your server, so documents with unusual labels (like `BILL REF:` instead of `Invoice Number:`) still extract correctly. See [Agent Training & Learning](#agent-training--learning).
+
+### Can I build multi-step document workflows?
+Yes. The workflow engine chains OCR, classification, conditional branches, agent nodes and outputs into named pipelines, with per-step retries and queue support. See [Workflow Engine](#workflow-engine).
 
 ### Does it work with Laravel 11, 12 and 13?
 Yes. It supports Laravel 9, 10, 11, 12 and 13 on PHP 8.0+, with auto-discovery of the service provider and facade.

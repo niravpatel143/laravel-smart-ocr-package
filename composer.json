@@ -1,6 +1,6 @@
 {
     "name": "laravelsmartocr/laravel-smart-ocr",
-    "description": "Laravel OCR package: extract text, tables & invoice data from images and scanned PDFs with Tesseract, Google Vision, AWS Textract, Azure, Mistral, Claude or OpenAI. Schema extraction, RAG, PII redaction.",
+    "description": "Laravel OCR & AI document agent: extract text, tables & invoice data from images and scanned PDFs with Tesseract, Google Vision, AWS Textract, Azure, Mistral, Claude or OpenAI. Workflows, RAG, PII redaction.",
     "keywords": [
         "laravel",
         "laravel-package",
@@ -29,6 +29,15 @@
         "receipt-scanner",
         "document-parsing",
         "document-ai",
+        "ai-agent",
+        "document-agent",
+        "agentic",
+        "intelligent-document-processing",
+        "idp",
+        "document-automation",
+        "workflow-engine",
+        "machine-learning",
+        "human-in-the-loop",
         "data-extraction",
         "table-extraction",
         "form-extraction",

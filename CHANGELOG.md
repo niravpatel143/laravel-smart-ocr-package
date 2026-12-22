@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.2.3] - 2026-12-22
+
+### Changed
+- README: intro now covers the AI document agent, workflow engine and local agent training; new use case and three FAQ entries about them
+- `composer.json`: description mentions the AI document agent; added keywords `ai-agent`, `document-agent`, `agentic`, `intelligent-document-processing`, `idp`, `document-automation`, `workflow-engine`, `machine-learning`, `human-in-the-loop`
+
 ## [4.2.2] - 2026-12-22
 
 ### Changed

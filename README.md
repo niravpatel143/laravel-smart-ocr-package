@@ -1,13 +1,15 @@
-# Laravel Smart OCR — Multi-Provider OCR for Laravel
+# Laravel OCR — Extract Text, Tables & Invoice Data from Images and PDFs
+
+**Laravel Smart OCR** is a multi-provider OCR package for Laravel and PHP. Read images, scanned PDFs, invoices, receipts and contracts with **Tesseract (free, offline)**, **Google Cloud Vision**, **AWS Textract**, **Azure AI Vision**, **Mistral OCR**, **Claude**, **OpenAI GPT-4o** or **Ollama**, all behind one API.
 
 [![Latest Stable Version](https://img.shields.io/packagist/v/laravelsmartocr/laravel-smart-ocr.svg)](https://packagist.org/packages/laravelsmartocr/laravel-smart-ocr)
 [![Total Downloads](https://img.shields.io/packagist/dt/laravelsmartocr/laravel-smart-ocr.svg)](https://packagist.org/packages/laravelsmartocr/laravel-smart-ocr)
-[![License](https://img.shields.io/packagist/l/laravelsmartocr/laravel-smart-ocr.svg)](https://packagist.org/packages/laravelsmartocr/laravel-smart-ocr)
-[![PHP](https://img.shields.io/badge/PHP-%5E8.0-blue)](https://www.php.net/)
-[![Laravel](https://img.shields.io/badge/Laravel-9%2F10%2F11%2F12%2F13-red)](https://laravel.com/)
-[![Version](https://img.shields.io/badge/version-4.2.0-brightgreen)](https://github.com/laravelsmartocr/laravel-smart-ocr/releases)
-[![Workflow Engine](https://img.shields.io/badge/Workflow_Engine-v4.2.0-38bdf8)](https://github.com/laravelsmartocr/laravel-smart-ocr)
-[![Agent Training](https://img.shields.io/badge/Agent_Training-Local_ML-a78bfa)](https://github.com/laravelsmartocr/laravel-smart-ocr)
+[![Monthly Downloads](https://img.shields.io/packagist/dm/laravelsmartocr/laravel-smart-ocr.svg)](https://packagist.org/packages/laravelsmartocr/laravel-smart-ocr/stats)
+[![GitHub Stars](https://img.shields.io/github/stars/niravpatel143/laravel-smart-ocr-package?style=flat)](https://github.com/niravpatel143/laravel-smart-ocr-package/stargazers)
+[![Tests](https://github.com/niravpatel143/laravel-smart-ocr-package/actions/workflows/ci.yml/badge.svg)](https://github.com/niravpatel143/laravel-smart-ocr-package/actions/workflows/ci.yml)
+[![License](https://img.shields.io/packagist/l/laravelsmartocr/laravel-smart-ocr.svg)](LICENSE)
+[![PHP](https://img.shields.io/packagist/php-v/laravelsmartocr/laravel-smart-ocr.svg)](https://www.php.net/)
+[![Laravel](https://img.shields.io/badge/Laravel-9%20%7C%2010%20%7C%2011%20%7C%2012%20%7C%2013-red)](https://laravel.com/)
 
 <div align="center">
 
@@ -23,7 +25,7 @@
 
 </div>
 
-> **The #1 OCR package for Laravel.** Extract text, tables, bounding boxes, and form fields from images, scanned PDFs, invoices, receipts, and contracts — using **9 providers** behind a single unified API. Train document agents on your own examples and achieve measurable extraction improvements — no AI API required.
+> **A complete OCR and document AI toolkit for Laravel.** Extract text, tables, bounding boxes, and form fields from images, scanned PDFs, invoices, receipts, and contracts — using **9 providers** behind a single unified API. Train document agents on your own examples and achieve measurable extraction improvements — no AI API required.
 
 **One API. Nine drivers. One normalized result.**
 
@@ -56,7 +58,7 @@ https://github.com/user-attachments/assets/cf248862-b7cb-4504-8969-4e3745fd0e7c
 
 ### Schema Extraction — OCR directly into typed PHP classes
 
-![Schema Extraction](.github/assets/schema-extraction.gif)
+![Schema Extraction](https://raw.githubusercontent.com/niravpatel143/laravel-smart-ocr-package/main/.github/assets/schema-extraction.gif)
 
 ```php
 final class Invoice {
@@ -74,7 +76,7 @@ echo $result->data->total;   // 1250.0
 
 ### Markdown & RAG Chunks — Feed OCR output to AI / vector stores
 
-![Markdown and RAG Chunks](.github/assets/markdown-rag-chunks.gif)
+![Markdown and RAG Chunks](https://raw.githubusercontent.com/niravpatel143/laravel-smart-ocr-package/main/.github/assets/markdown-rag-chunks.gif)
 
 ```php
 $result = SmartOCR::from($file)->read();
@@ -90,7 +92,7 @@ foreach ($result->chunks(maxTokens: 500) as $chunk) {
 
 ### PII Redaction — Strip sensitive data before storing or sharing
 
-![PII Redaction](.github/assets/pii-redaction.gif)
+![PII Redaction](https://raw.githubusercontent.com/niravpatel143/laravel-smart-ocr-package/main/.github/assets/pii-redaction.gif)
 
 ```php
 $result = SmartOCR::from($file)->read();
@@ -101,7 +103,7 @@ $clean = $result->redact(['email', 'phone', 'card', 'iban', 'ssn'])->text();
 
 ### Document Classification — Auto-detect document type
 
-![Document Classification](.github/assets/document-classification.gif)
+![Document Classification](https://raw.githubusercontent.com/niravpatel143/laravel-smart-ocr-package/main/.github/assets/document-classification.gif)
 
 ```php
 $result = SmartOCR::driver('pdf')->read($file);
@@ -151,6 +153,8 @@ $type = $result->classify(['invoice', 'receipt', 'contract']);
 - [Choosing a Driver](#choosing-a-driver)
 - [Testing](#testing)
 - [Health Check](#health-check)
+- [Use Cases](#use-cases)
+- [FAQ](#faq)
 
 ---
 
@@ -642,7 +646,7 @@ $type = $result->classify(); // ['type' => 'invoice', 'confidence' => 0.75]
 
 ### How It Works
 
-![Document Agent — How It Works](.github/assets/agent-how-it-works.svg)
+![Document Agent — How It Works](https://raw.githubusercontent.com/niravpatel143/laravel-smart-ocr-package/main/.github/assets/agent-how-it-works.svg)
 
 Process a document through a full classify → extract → validate → deduplicate pipeline in one call:
 
@@ -678,7 +682,7 @@ Build reusable document-processing pipelines with a fluent PHP DSL. Define once,
 
 ### How It Works
 
-![Workflow Engine — How It Works](.github/assets/workflow-how-it-works.svg)
+![Workflow Engine — How It Works](https://raw.githubusercontent.com/niravpatel143/laravel-smart-ocr-package/main/.github/assets/workflow-how-it-works.svg)
 
 ### Sequential Pipeline
 
@@ -1217,11 +1221,46 @@ Reports: Tesseract binary and version, installed language packs, Ghostscript, an
 
 ---
 
-## Keywords
+## Use Cases
 
-Laravel OCR, PHP OCR package, Laravel text extraction, invoice OCR Laravel, PDF text extraction Laravel, AWS Textract Laravel, Google Cloud Vision Laravel, Azure OCR Laravel, Tesseract Laravel, OpenAI vision Laravel, Claude vision Laravel, Mistral OCR Laravel, Laravel document processing, extract text from image Laravel, OCR package Composer, Laravel invoice parsing, form field extraction Laravel, table extraction Laravel, PII redaction Laravel, document classification Laravel, RAG chunks Laravel, Laravel AI document processing, multi-provider OCR PHP, offline OCR Laravel, Laravel 11 OCR, Laravel 12 OCR
+- **Invoice OCR & invoice parsing**: pull the invoice number, totals, dates and line items into typed PHP objects
+- **Receipt scanning**: expense apps, reimbursements and bookkeeping
+- **ID, KYC & onboarding documents**: read the text, then redact PII before you store it
+- **Contracts & legal documents**: classify, extract clauses, and route to human review
+- **Scanned PDF to text**: make archives searchable or feed them to an LLM / RAG pipeline
+- **Forms & tables**: key-value form fields and structured tables (AWS Textract, LLM drivers)
+- **Bank statements, purchase orders, delivery notes**: train a document agent on your own examples
 
 ---
+
+## FAQ
+
+### How do I extract text from an image in Laravel?
+Install the package with `composer require laravelsmartocr/laravel-smart-ocr`, install Tesseract, then call `SmartOCR::driver('tesseract')->read($path)->text()`. No API key is needed.
+
+### Is there a free OCR option for Laravel?
+Yes. The `tesseract` driver runs locally and offline at no cost, the `pdf` driver reads digital PDFs for free, and the OpenAI-compatible driver works with local models through Ollama or LM Studio.
+
+### Can I OCR scanned PDFs in PHP?
+Yes. Use Tesseract, Google Cloud Vision, AWS Textract, Azure or Mistral for scanned or image-based PDFs. The `pdf` driver only reads PDFs that already have a text layer.
+
+### How do I extract invoice data into JSON or PHP objects?
+Define a PHP class with `#[Field]` attributes and call `SmartOCR::from($file)->extract(Invoice::class)`. See [Schema Extraction](#schema-extraction).
+
+### Which is better for Laravel: Google Vision, AWS Textract or Azure OCR?
+AWS Textract is strongest for tables and forms, Google Vision and Azure for multilingual printed text, and Claude or GPT-4o for messy layouts and handwriting. With this package you can switch between them by changing `SMART_OCR_DRIVER` in `.env`. See [Choosing a Driver](#choosing-a-driver).
+
+### Can I use OCR output for RAG or AI search?
+Yes. `$result->toMarkdown()` keeps headings and tables, and `$result->chunks(maxTokens: 500)` returns heading-aware chunks ready for a vector store.
+
+### Does it work with Laravel 11, 12 and 13?
+Yes. It supports Laravel 9, 10, 11, 12 and 13 on PHP 8.0+, with auto-discovery of the service provider and facade.
+
+### Can OCR run in the background?
+Yes. `SmartOCR::queue()` sends jobs to the Laravel queue and fires `OcrCompleted` / `OcrFailed` events.
+
+---
+
 ## ☕ Support This Project
 
 If Laravel Smart OCR helps you in your projects, saves development time, or makes your workflow easier, consider supporting its development.
@@ -1233,6 +1272,7 @@ Every coffee makes a difference. Thank you for your support! ❤️
 <a href="https://buymeacoffee.com/goriyanira5" target="_blank">
   <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="50">
 </a>
+
 ## License
 
 MIT — see [LICENSE](LICENSE)

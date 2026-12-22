@@ -1,12 +1,57 @@
 {
     "name": "laravelsmartocr/laravel-smart-ocr",
-    "description": "Multi-provider OCR for Laravel — Tesseract, Google Vision, AWS Textract, Azure, Mistral, Claude, OpenAI, PDF. Schema extraction, Markdown/RAG output, smart routing, human review, PII redaction.",
+    "description": "Laravel OCR package: extract text, tables & invoice data from images and scanned PDFs with Tesseract, Google Vision, AWS Textract, Azure, Mistral, Claude or OpenAI. Schema extraction, RAG, PII redaction.",
     "keywords": [
-        "laravel", "ocr", "tesseract", "google-vision", "aws-textract", "azure",
-        "mistral", "schema-extraction", "document-parsing", "rag", "pii-redaction", "php"
+        "laravel",
+        "laravel-package",
+        "ocr",
+        "php-ocr",
+        "laravel-ocr",
+        "text-extraction",
+        "image-to-text",
+        "pdf-to-text",
+        "pdf-parser",
+        "scanned-pdf",
+        "tesseract",
+        "tesseract-ocr",
+        "google-vision",
+        "google-cloud-vision",
+        "aws-textract",
+        "textract",
+        "azure-ocr",
+        "azure-document-intelligence",
+        "mistral-ocr",
+        "openai-vision",
+        "claude-vision",
+        "ollama",
+        "invoice-ocr",
+        "invoice-parser",
+        "receipt-scanner",
+        "document-parsing",
+        "document-ai",
+        "data-extraction",
+        "table-extraction",
+        "form-extraction",
+        "schema-extraction",
+        "rag",
+        "llm",
+        "pii-redaction",
+        "document-classification",
+        "php"
     ],
-    "version": "4.2.1",
     "license": "MIT",
+    "homepage": "https://github.com/niravpatel143/laravel-smart-ocr-package",
+    "support": {
+        "issues": "https://github.com/niravpatel143/laravel-smart-ocr-package/issues",
+        "source": "https://github.com/niravpatel143/laravel-smart-ocr-package",
+        "docs": "https://github.com/niravpatel143/laravel-smart-ocr-package#readme"
+    },
+    "funding": [
+        {
+            "type": "custom",
+            "url": "https://buymeacoffee.com/goriyanira5"
+        }
+    ],
     "authors": [
         {
             "name": "Laravel Smart OCR Team",
